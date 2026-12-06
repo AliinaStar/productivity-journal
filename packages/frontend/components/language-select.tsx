@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal, TextInput, FlatList, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { dateLocale, reportLanguageLabel } from '@/utils/format';
 
 interface ModalProps {
   visible: boolean;
@@ -12,14 +13,23 @@ interface ModalProps {
 
 /** The searchable picker sheet on its own, so callers can trigger it from any UI. */
 export function LanguagePickerModal({ visible, value, options, onSelect, onClose }: ModalProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
+
+  // Options are stored values (English language names); show them in the UI
+  // language, sorted by what the user reads, and match a search against both.
+  const labelled = useMemo(() => {
+    const locale = dateLocale(i18n.language);
+    return options
+      .map(value => ({ value, label: reportLanguageLabel(value, t) }))
+      .sort((a, b) => a.label.localeCompare(b.label, locale));
+  }, [options, t, i18n.language]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return options;
-    return options.filter(o => o.toLowerCase().includes(q));
-  }, [query, options]);
+    if (!q) return labelled;
+    return labelled.filter(o => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q));
+  }, [query, labelled]);
 
   function close() {
     setQuery('');
@@ -47,14 +57,14 @@ export function LanguagePickerModal({ visible, value, options, onSelect, onClose
           />
           <FlatList
             data={filtered}
-            keyExtractor={item => item}
+            keyExtractor={item => item.value}
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={<Text style={s.empty}>{t('languageSelect.empty')}</Text>}
             renderItem={({ item }) => {
-              const selected = item === value;
+              const selected = item.value === value;
               return (
-                <TouchableOpacity style={s.row} onPress={() => select(item)} activeOpacity={0.7}>
-                  <Text style={[s.rowText, selected && s.rowTextSelected]}>{item}</Text>
+                <TouchableOpacity style={s.row} onPress={() => select(item.value)} activeOpacity={0.7}>
+                  <Text style={[s.rowText, selected && s.rowTextSelected]}>{item.label}</Text>
                   {selected && <Text style={s.check}>✓</Text>}
                 </TouchableOpacity>
               );
@@ -75,12 +85,13 @@ interface Props {
 
 /** A searchable dropdown field for picking one value from a long list. */
 export function LanguageSelect({ value, options, onChange }: Props) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   return (
     <>
       <TouchableOpacity style={s.field} onPress={() => setOpen(true)} activeOpacity={0.7}>
-        <Text style={s.fieldText}>{value}</Text>
+        <Text style={s.fieldText}>{reportLanguageLabel(value, t)}</Text>
         <Text style={s.chevron}>▾</Text>
       </TouchableOpacity>
 

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useReports } from '@/db/reports';
+import { formatScore, quarterLabel, toneLabel } from '@/utils/format';
 
 const C = {
   bg: '#F5F4F0', heroBg: '#26215C', card: '#FFFFFF',
@@ -18,10 +20,11 @@ const PILL_COLORS = [
   { bg: '#E8E4FF', text: '#4A4290' },
 ];
 
-const GOAL_STATUS: Record<string, { bg: string; text: string; label: string }> = {
-  active:    { bg: '#EEEDFE', text: '#534AB7', label: 'active' },
-  completed: { bg: '#E4DFFF', text: '#26215C', label: 'completed' },
-  paused:    { bg: '#F5F4F0', text: '#888780', label: 'paused' },
+// Labels come from i18n (`report.goalStatus.<key>`); the keys match the backend's YearGoalProgress.status.
+const GOAL_STATUS: Record<string, { bg: string; text: string }> = {
+  active:    { bg: '#EEEDFE', text: '#534AB7' },
+  completed: { bg: '#E4DFFF', text: '#26215C' },
+  paused:    { bg: '#F5F4F0', text: '#888780' },
 };
 
 function ExpandItem({ title, since, detail }: { title: string; since?: string; detail: string }) {
@@ -55,6 +58,7 @@ function WorkedItem({ title, description, index }: { title: string; description:
 }
 
 export default function YearReport() {
+  const { t, i18n } = useTranslation();
   const { period } = useLocalSearchParams<{ period: string }>();
   const reports = useReports();
   const [data, setData] = useState<any>(null);
@@ -72,7 +76,7 @@ export default function YearReport() {
   }, [period]);
 
   if (loading) return <ActivityIndicator style={s.loader} color={C.purple} />;
-  if (!data) return <Text style={s.error}>Звіт не знайдено</Text>;
+  if (!data) return <Text style={s.error}>{t('report.notFound')}</Text>;
 
   const tone = data.tone ?? {};
   const activeSegs = tone.scale ? Array.from({ length: tone.scale }, (_, i) => i) : [];
@@ -87,18 +91,18 @@ export default function YearReport() {
         <View style={s.statsRow}>
           {meta?.avg_productivity != null && (
             <View style={s.statCard}>
-              <Text style={s.statValue}>{meta.avg_productivity.toFixed(1)}</Text>
-              <Text style={s.statLabel}>avg score</Text>
+              <Text style={s.statValue}>{formatScore(meta.avg_productivity, i18n.language)}</Text>
+              <Text style={s.statLabel}>{t('report.avgScore')}</Text>
             </View>
           )}
           <View style={s.statCard}>
             <Text style={s.statValue}>{meta?.active_days ?? 0}</Text>
-            <Text style={s.statLabel}>active days</Text>
+            <Text style={s.statLabel}>{t('report.activeDays')}</Text>
           </View>
           {tone.word && (
             <View style={s.statCard}>
-              <Text style={s.statValue}>{tone.word}</Text>
-              <Text style={s.statLabel}>tone</Text>
+              <Text style={s.statValue} numberOfLines={1} adjustsFontSizeToFit>{toneLabel(tone.word, t)}</Text>
+              <Text style={s.statLabel}>{t('report.tone')}</Text>
             </View>
           )}
         </View>
@@ -108,14 +112,14 @@ export default function YearReport() {
         <View style={s.hlGrid}>
           {highlights.best && (
             <View style={[s.hlCard, s.hlBest]}>
-              <Text style={[s.hlTag, { color: '#534AB7' }]}>Best moment</Text>
+              <Text style={[s.hlTag, { color: '#534AB7' }]}>{t('report.bestMoment')}</Text>
               <Text style={[s.hlPeriod, { color: '#26215C' }]}>{highlights.best.period}</Text>
               <Text style={[s.hlReason, { color: '#534AB7' }]}>{highlights.best.reason}</Text>
             </View>
           )}
           {highlights.hardest && (
             <View style={[s.hlCard, s.hlHard]}>
-              <Text style={[s.hlTag, { color: '#3D3590' }]}>Hardest moment</Text>
+              <Text style={[s.hlTag, { color: '#3D3590' }]}>{t('report.hardestMoment')}</Text>
               <Text style={[s.hlPeriod, { color: '#26215C' }]}>{highlights.hardest.period}</Text>
               <Text style={[s.hlReason, { color: '#3D3590' }]}>{highlights.hardest.reason}</Text>
             </View>
@@ -125,25 +129,26 @@ export default function YearReport() {
 
       {data.goals?.length > 0 && (
         <View style={s.card}>
-          <Text style={s.clabel}>Goals</Text>
+          <Text style={s.clabel}>{t('report.goals')}</Text>
           {data.goals.map((g: any, i: number) => {
-            const st = GOAL_STATUS[g.status] ?? GOAL_STATUS.active;
+            const statusKey = Object.prototype.hasOwnProperty.call(GOAL_STATUS, g.status) ? g.status : 'active';
+            const st = GOAL_STATUS[statusKey];
             return (
               <View key={i} style={[s.goalRow, i === 0 && s.goalFirst, i === data.goals.length - 1 && s.goalLast]}>
                 <View style={s.goalHeader}>
                   <Text style={s.goalName}>{g.name}</Text>
-                  <Text style={[s.goalStatus, { backgroundColor: st.bg, color: st.text }]}>{st.label}</Text>
+                  <Text style={[s.goalStatus, { backgroundColor: st.bg, color: st.text }]}>{t(`report.goalStatus.${statusKey}`)}</Text>
                 </View>
                 <Text style={s.goalSummary}>{g.summary}</Text>
                 {g.comparison && (
                   <View style={[s.goalBox, { backgroundColor: C.subtleBg, marginBottom: 5 }]}>
-                    <Text style={[s.boxLabel, { color: C.purple }]}>Compared to start of year</Text>
+                    <Text style={[s.boxLabel, { color: C.purple }]}>{t('report.comparedToStartOfYear')}</Text>
                     <Text style={[s.boxText, { color: C.purpleMid }]}>{g.comparison}</Text>
                   </View>
                 )}
                 {g.peak && (
                   <View style={[s.goalBox, { backgroundColor: '#E8E4FF' }]}>
-                    <Text style={[s.boxLabel, { color: '#534AB7' }]}>Best moment</Text>
+                    <Text style={[s.boxLabel, { color: '#534AB7' }]}>{t('report.bestMoment')}</Text>
                     <Text style={[s.boxText, { color: '#3D3590' }]}>{g.peak}</Text>
                   </View>
                 )}
@@ -155,26 +160,26 @@ export default function YearReport() {
 
       {tone.word && (
         <View style={s.card}>
-          <Text style={s.clabel}>Tone of the year</Text>
-          <Text style={s.toneWord}>{tone.word}</Text>
+          <Text style={s.clabel}>{t('report.toneOfYear')}</Text>
+          <Text style={s.toneWord}>{toneLabel(tone.word, t)}</Text>
           <View style={s.scale}>
             {Array.from({ length: 7 }).map((_, i) => (
               <View key={i} style={[s.seg, activeSegs.includes(i) && s.segOn]} />
             ))}
           </View>
           <View style={s.scaleLabels}>
-            <Text style={s.scaleLbl}>scattered</Text>
-            <Text style={s.scaleLbl}>focused</Text>
+            <Text style={s.scaleLbl}>{t('report.scaleLow')}</Text>
+            <Text style={s.scaleLbl}>{t('report.scaleHigh')}</Text>
           </View>
           <Text style={s.toneDesc}>{tone.description}</Text>
           {quarters.length > 0 && (
             <View style={s.trendBox}>
-              <Text style={s.trendLabel}>По кварталах</Text>
+              <Text style={s.trendLabel}>{t('report.byQuarter')}</Text>
               <View style={s.trendRow}>
                 {quarters.map((q, i) => (
                   <View key={i} style={s.trendQ}>
-                    <Text style={s.tqLabel}>{q.label}</Text>
-                    <Text style={s.tqWord}>{q.word}</Text>
+                    <Text style={s.tqLabel}>{quarterLabel(q.label, t)}</Text>
+                    <Text style={s.tqWord}>{toneLabel(q.word, t)}</Text>
                   </View>
                 ))}
               </View>
@@ -185,7 +190,7 @@ export default function YearReport() {
 
       {data.patterns?.length > 0 && (
         <View style={s.card}>
-          <Text style={s.clabel}>Patterns</Text>
+          <Text style={s.clabel}>{t('report.patterns')}</Text>
           {data.patterns.map((p: any, i: number) => (
             <ExpandItem key={i} title={p.title} since={p.first_seen} detail={p.description} />
           ))}
@@ -194,7 +199,7 @@ export default function YearReport() {
 
       {data.what_worked?.length > 0 && (
         <View style={[s.card, s.workedCard]}>
-          <Text style={[s.clabel, s.workedLabel]}>What worked</Text>
+          <Text style={[s.clabel, s.workedLabel]}>{t('report.whatWorked')}</Text>
           {data.what_worked.map((w: any, i: number) => (
             <WorkedItem key={i} title={w.title} description={w.description} index={i} />
           ))}
@@ -203,7 +208,7 @@ export default function YearReport() {
 
       {data.insight && (
         <View style={s.insightCard}>
-          <Text style={s.insightLabel}>Insight</Text>
+          <Text style={s.insightLabel}>{t('report.insight')}</Text>
           <Text style={s.insightText}>{data.insight}</Text>
         </View>
       )}

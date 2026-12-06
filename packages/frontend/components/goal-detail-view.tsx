@@ -6,6 +6,7 @@ import { Goal, Entry } from '@/db/types';
 import { computeStreak } from '@/utils/streak';
 import { fromIsoDate, toIsoDate, todayIso } from '@/utils/date';
 import { isEntryEditable, weekEnd } from '@/utils/entryWindow';
+import { formatScore } from '@/utils/format';
 
 function isoDaysAgo(n: number): string {
   const d = new Date();
@@ -51,7 +52,7 @@ export function GoalDetailView({
   const { t, i18n } = useTranslation();
   const count = history.length;
   const avg = count > 0
-    ? (history.reduce((sum, e) => sum + e.productivity_score, 0) / count).toFixed(1)
+    ? formatScore(history.reduce((sum, e) => sum + e.productivity_score, 0) / count, i18n.language)
     : '—';
   const streak = computeStreak(history.map(e => e.date_note));
   const locale = i18n.language === 'uk' ? 'uk-UA' : 'en-US';

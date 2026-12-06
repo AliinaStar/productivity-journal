@@ -41,14 +41,19 @@ describe('periodLabel', () => {
   it('renders a week range on its own dates', () => {
     // Not the day before: a bare 'YYYY-MM-DD' parsed as UTC midnight renders
     // one day early for every device west of UTC.
-    expect(periodLabel('week', '2026-08-03', '2026-08-09')).toBe('3 серп. – 9 серп.');
+    expect(periodLabel('week', '2026-08-03', '2026-08-09', 'uk-UA')).toBe('3 серп. – 9 серп.');
   });
 
   it('renders a month on its own month', () => {
-    expect(periodLabel('month', '2026-08-01', '2026-08-31')).toBe('серпень 2026 р.');
+    expect(periodLabel('month', '2026-08-01', '2026-08-31', 'uk-UA')).toBe('серпень 2026 р.');
   });
 
   it('renders a year', () => {
-    expect(periodLabel('year', '2026-01-01', '2026-12-31')).toBe('2026');
+    expect(periodLabel('year', '2026-01-01', '2026-12-31', 'uk-UA')).toBe('2026');
+  });
+
+  it('follows the given locale instead of always using Ukrainian', () => {
+    expect(periodLabel('week', '2026-08-03', '2026-08-09', 'en-US')).toBe('Aug 3 – Aug 9');
+    expect(periodLabel('month', '2026-08-01', '2026-08-31', 'en-US')).toBe('August 2026');
   });
 });

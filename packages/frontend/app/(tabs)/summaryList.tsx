@@ -8,6 +8,7 @@ import { useReports } from '@/db/reports';
 import { useSync } from '@/hooks/useSync';
 import { ReportCache, PeriodType } from '@/db/types';
 import { periodLabel } from '@/utils/period';
+import { dateLocale, formatScore } from '@/utils/format';
 import { Bounded } from '@/components/bounded';
 
 const TABS: PeriodType[] = ['week', 'month', 'year'];
@@ -18,7 +19,8 @@ interface ReportData {
 }
 
 export default function OverviewScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = dateLocale(i18n.language);
   const insets = useSafeAreaInsets();
   const reportsDb = useReports();
   const { syncReports } = useSync();
@@ -68,7 +70,7 @@ export default function OverviewScreen() {
               <Pressable onPress={() => openPeriod(latest.period_key)}>
                 <LinearGradient colors={['#534AB7', '#7F77DD']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.hero}>
                   <Text style={s.heroPeriod}>
-                    {periodLabel(tab, latest.period_start, latest.period_end).toUpperCase()}
+                    {periodLabel(tab, latest.period_start, latest.period_end, locale).toUpperCase()}
                   </Text>
                   {latestData.title ? <Text style={s.heroHeadline}>{latestData.title}</Text> : null}
                   {latestData.summary ? <Text style={s.heroBody}>{latestData.summary}</Text> : null}
@@ -79,10 +81,10 @@ export default function OverviewScreen() {
           renderItem={({ item }) => (
             <Pressable style={s.card} onPress={() => openPeriod(item.period_key)}>
               <View style={s.cardTextCol}>
-                <Text style={s.cardTitle}>{periodLabel(tab, item.period_start, item.period_end)}</Text>
+                <Text style={s.cardTitle}>{periodLabel(tab, item.period_start, item.period_end, locale)}</Text>
                 <Text style={s.cardMeta}>
                   {t('summary.activeDays', { count: item.active_days })}
-                  {item.avg_productivity != null ? ` · ★${item.avg_productivity.toFixed(1)}` : ''}
+                  {item.avg_productivity != null ? ` · ★${formatScore(item.avg_productivity, i18n.language)}` : ''}
                 </Text>
               </View>
               <Text style={s.chevron}>›</Text>

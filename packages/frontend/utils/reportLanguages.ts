@@ -1,6 +1,7 @@
 // Languages the report-generation model supports. These English names are stored
 // verbatim in user.language and injected into the LLM prompt (e.g. "Language: Ukrainian"),
 // so they must stay in English regardless of the UI language. Sorted alphabetically.
+// For display, map them through `reportLanguageLabel` (utils/format.ts, keys `reportLanguages.*`).
 export const REPORT_LANGUAGES = [
   'Afrikaans',
   'Albanian',

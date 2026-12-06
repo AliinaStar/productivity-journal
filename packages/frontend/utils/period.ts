@@ -42,13 +42,18 @@ export function toPeriodKey(periodType: PeriodType, periodStart: string): string
   return `${year}-W${String(week).padStart(2, '0')}`;
 }
 
-/** Human-readable period range, e.g. '3 серп. – 9 серп.'. */
-export function periodLabel(periodType: PeriodType, periodStart: string, periodEnd: string): string {
+/** Human-readable period range in the given locale, e.g. '3 серп. – 9 серп.' / 'Aug 3 – Aug 9'. */
+export function periodLabel(
+  periodType: PeriodType,
+  periodStart: string,
+  periodEnd: string,
+  locale: string,
+): string {
   if (periodType === 'year') return fromIsoDate(periodStart).getFullYear().toString();
   if (periodType === 'month') {
-    return fromIsoDate(periodStart).toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' });
+    return fromIsoDate(periodStart).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
   }
-  const s = fromIsoDate(periodStart).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' });
-  const e = fromIsoDate(periodEnd).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' });
+  const s = fromIsoDate(periodStart).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const e = fromIsoDate(periodEnd).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
   return `${s} – ${e}`;
 }

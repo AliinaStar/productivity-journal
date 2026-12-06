@@ -148,7 +148,7 @@ function renderMock(step: number, t: TFunction): ReactNode {
           <DecorDots />
           <WelcomeCard t={t} />
           <View>
-            <Text style={m.brand}>Litopys</Text>
+            <Text style={m.brand}>{t('login.appName')}</Text>
             <Text style={m.tagline}>{t('tour.welcomeTagline')}</Text>
           </View>
         </View>
