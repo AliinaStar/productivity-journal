@@ -32,7 +32,7 @@ export default function FeedbackScreen() {
       });
       if (!res.ok) throw new Error();
       Alert.alert(t('feedback.sentTitle'), t('feedback.sentBody'), [
-        { text: 'OK', onPress: () => router.back() },
+        { text: t('feedback.ok'), onPress: () => router.back() },
       ]);
     } catch {
       Alert.alert(t('feedback.errorTitle'), t('feedback.errorBody'));

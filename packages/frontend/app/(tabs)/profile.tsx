@@ -20,6 +20,7 @@ import {
 import { computeStreak } from '@/utils/streak';
 import { REPORT_LANGUAGES } from '@/utils/reportLanguages';
 import { LanguagePickerModal } from '@/components/language-select';
+import { formatScore, reportLanguageLabel } from '@/utils/format';
 
 interface Stats {
   count: number;
@@ -28,7 +29,7 @@ interface Stats {
 }
 
 export default function ProfileScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const syncMeta = useSyncMeta();
   const entriesDb = useEntries();
@@ -167,7 +168,7 @@ export default function ProfileScreen() {
           <Text style={s.statLabel}>{t('profile.stats.streak')}</Text>
         </View>
         <View style={s.statCard}>
-          <Text style={s.statValue}>{stats.avg != null ? stats.avg.toFixed(1) : '—'}</Text>
+          <Text style={s.statValue}>{stats.avg != null ? formatScore(stats.avg, i18n.language) : '—'}</Text>
           <Text style={s.statLabel}>{t('profile.stats.avg')}</Text>
         </View>
       </View>
@@ -197,7 +198,7 @@ export default function ProfileScreen() {
 
         <TouchableOpacity style={[s.row, s.rowDivider, s.rowBetween]} onPress={() => setLangPickerOpen(true)} activeOpacity={0.7}>
           <Text style={s.rowText}>{t('profile.reportLanguage')}</Text>
-          <Text style={s.rowValue}>{profile?.language || '—'}</Text>
+          <Text style={s.rowValue}>{profile?.language ? reportLanguageLabel(profile.language, t) : '—'}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={[s.row, s.rowDivider, s.rowBetween]} onPress={() => router.push('/tour')} activeOpacity={0.7}>

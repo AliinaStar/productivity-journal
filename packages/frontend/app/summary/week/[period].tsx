@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ScrollView, View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useReports } from '@/db/reports';
+import { formatScore, toneLabel } from '@/utils/format';
 
 const C = {
   bg: '#F5F4F0', heroBg: '#EEEDFE', card: '#FFFFFF',
@@ -33,6 +35,7 @@ function WorkedItem({ title, description, index }: { title: string; description:
 }
 
 export default function WeekReport() {
+  const { t, i18n } = useTranslation();
   const { period } = useLocalSearchParams<{ period: string }>();
   const reports = useReports();
   const [data, setData] = useState<any>(null);
@@ -50,7 +53,7 @@ export default function WeekReport() {
   }, [period]);
 
   if (loading) return <ActivityIndicator style={s.loader} color={C.purple} />;
-  if (!data) return <Text style={s.error}>Звіт не знайдено</Text>;
+  if (!data) return <Text style={s.error}>{t('report.notFound')}</Text>;
 
   const tone = data.tone ?? {};
   const activeSegs = tone.scale ? Array.from({ length: tone.scale }, (_, i) => i) : [];
@@ -63,18 +66,18 @@ export default function WeekReport() {
         <View style={s.statsRow}>
           {meta?.avg_productivity != null && (
             <View style={s.statCard}>
-              <Text style={s.statValue}>{meta.avg_productivity.toFixed(1)}</Text>
-              <Text style={s.statLabel}>avg score</Text>
+              <Text style={s.statValue}>{formatScore(meta.avg_productivity, i18n.language)}</Text>
+              <Text style={s.statLabel}>{t('report.avgScore')}</Text>
             </View>
           )}
           <View style={s.statCard}>
             <Text style={s.statValue}>{meta?.active_days ?? 0}</Text>
-            <Text style={s.statLabel}>active days</Text>
+            <Text style={s.statLabel}>{t('report.activeDays', { count: meta?.active_days ?? 0 })}</Text>
           </View>
           {tone.word && (
             <View style={s.statCard}>
-              <Text style={s.statValue}>{tone.word}</Text>
-              <Text style={s.statLabel}>tone</Text>
+              <Text style={s.statValue} numberOfLines={1} adjustsFontSizeToFit>{toneLabel(tone.word, t)}</Text>
+              <Text style={s.statLabel}>{t('report.tone')}</Text>
             </View>
           )}
         </View>
@@ -82,7 +85,7 @@ export default function WeekReport() {
 
       {data.goals?.length > 0 && (
         <View style={s.card}>
-          <Text style={s.clabel}>Goals</Text>
+          <Text style={s.clabel}>{t('report.goals')}</Text>
           {data.goals.map((g: any, i: number) => (
             <View key={i} style={[s.goalRow, i === 0 && s.goalFirst, i === data.goals.length - 1 && s.goalLast]}>
               <Text style={s.goalName}>{g.name}</Text>
@@ -94,9 +97,9 @@ export default function WeekReport() {
 
       {tone.word && (
         <View style={s.card}>
-          <Text style={s.clabel}>Tone of the week</Text>
+          <Text style={s.clabel}>{t('report.toneOfWeek')}</Text>
           <View style={s.toneTop}>
-            <Text style={s.toneWord}>{tone.word}</Text>
+            <Text style={s.toneWord}>{toneLabel(tone.word, t)}</Text>
           </View>
           <View style={s.scale}>
             {Array.from({ length: 7 }).map((_, i) => (
@@ -104,8 +107,8 @@ export default function WeekReport() {
             ))}
           </View>
           <View style={s.scaleLabels}>
-            <Text style={s.scaleLbl}>scattered</Text>
-            <Text style={s.scaleLbl}>focused</Text>
+            <Text style={s.scaleLbl}>{t('report.scaleLow')}</Text>
+            <Text style={s.scaleLbl}>{t('report.scaleHigh')}</Text>
           </View>
           <Text style={s.toneDesc}>{tone.description}</Text>
         </View>
@@ -113,7 +116,7 @@ export default function WeekReport() {
 
       {data.what_worked?.length > 0 && (
         <View style={[s.card, s.workedCard]}>
-          <Text style={[s.clabel, s.workedLabel]}>What worked</Text>
+          <Text style={[s.clabel, s.workedLabel]}>{t('report.whatWorked')}</Text>
           {data.what_worked.map((w: any, i: number) => (
             <WorkedItem key={i} title={w.title} description={w.description} index={i} />
           ))}

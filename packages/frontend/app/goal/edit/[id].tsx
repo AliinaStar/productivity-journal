@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator,
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { dateLocale } from '@/utils/format';
 import { useGoals } from '@/db/goals';
 import { useEntries } from '@/db/entries';
 import * as GoalsApi from '@/api-client/goals';
@@ -135,7 +136,7 @@ export default function GoalEditScreen() {
       <View style={s.dateRow}>
         <TouchableOpacity style={s.dateBtn} onPress={() => setShowPicker(true)}>
           <Text style={s.dateBtnText}>
-            {deadline ? deadline.toLocaleDateString(i18n.language === 'uk' ? 'uk-UA' : 'en-US') : t('goal.pickDate')}
+            {deadline ? deadline.toLocaleDateString(dateLocale(i18n.language)) : t('goal.pickDate')}
           </Text>
         </TouchableOpacity>
         {deadline && (

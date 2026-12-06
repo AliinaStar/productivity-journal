@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import i18n from '@/i18n';
+import { dateLocale } from '@/utils/format';
 import { useSyncMeta } from '@/db/sync';
 import { NavIcon, NavShape } from '@/components/nav-icon';
 
@@ -13,7 +14,7 @@ const STEPS = ['welcome', 'newGoal', 'record', 'manage', 'history', 'overview', 
 const LAST = STEPS.length - 1;
 
 function todayLabel() {
-  const locale = i18n.language === 'uk' ? 'uk-UA' : 'en-US';
+  const locale = dateLocale(i18n.language);
   return new Date().toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
@@ -148,7 +149,7 @@ function renderMock(step: number, t: TFunction): ReactNode {
           <DecorDots />
           <WelcomeCard t={t} />
           <View>
-            <Text style={m.brand}>Litopys</Text>
+            <Text style={m.brand}>{t('login.appName')}</Text>
             <Text style={m.tagline}>{t('tour.welcomeTagline')}</Text>
           </View>
         </View>
