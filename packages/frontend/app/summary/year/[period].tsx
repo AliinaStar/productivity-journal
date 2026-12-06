@@ -97,7 +97,7 @@ export default function YearReport() {
           )}
           <View style={s.statCard}>
             <Text style={s.statValue}>{meta?.active_days ?? 0}</Text>
-            <Text style={s.statLabel}>{t('report.activeDays')}</Text>
+            <Text style={s.statLabel}>{t('report.activeDays', { count: meta?.active_days ?? 0 })}</Text>
           </View>
           {tone.word && (
             <View style={s.statCard}>

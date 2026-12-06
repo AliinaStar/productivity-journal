@@ -125,4 +125,11 @@ describe('report text helpers', () => {
     expect(formatScore(4.25, 'en')).toBe('4.3');
     expect(formatScore(4, 'uk')).toBe('4,0');
   });
+
+  it('rounds scores exactly like toFixed(1) in every language', () => {
+    for (const v of [4.25, 3.35, 2.45, 1.05, 4.95, 3.333]) {
+      expect(formatScore(v, 'en')).toBe(v.toFixed(1));
+      expect(formatScore(v, 'uk')).toBe(v.toFixed(1).replace('.', ','));
+    }
+  });
 });

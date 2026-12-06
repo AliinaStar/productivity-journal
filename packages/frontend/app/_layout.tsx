@@ -31,8 +31,9 @@ export default function RootLayout() {
         <Stack.Screen name="tour" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="privacy" options={{ title: t('profile.privacyPolicy') }} />
         <Stack.Screen name="feedback" options={{ title: t('feedback.title') }} />
-        {/* Without an explicit title the native header shows the raw route name (e.g. "summary/week/[period]"). */}
-        <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
+        {/* Without an explicit title the native header shows the raw route name (e.g. "summary/week/[period]").
+            Settings already has its own heading in the body, so its header stays empty. */}
+        <Stack.Screen name="settings" options={{ title: '' }} />
         <Stack.Screen name="goal/edit/[id]" options={{ title: t('goal.editTitle') }} />
         <Stack.Screen name="summary/week/[period]" options={{ title: t('report.weekTitle') }} />
         <Stack.Screen name="summary/month/[period]" options={{ title: t('report.monthTitle') }} />

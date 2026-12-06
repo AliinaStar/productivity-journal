@@ -231,12 +231,12 @@
     "deleteMessage_one": "Разом із ціллю буде видалено {{count}} запис. Цю дію не можна скасувати.",
     "deleteMessage_few": "Разом із ціллю буде видалено {{count}} записи. Цю дію не можна скасувати.",
     "deleteMessage_many": "Разом із ціллю буде видалено {{count}} записів. Цю дію не можна скасувати.",
+    "deleteMessage_other": "Разом із ціллю буде видалено {{count}} запису. Цю дію не можна скасувати.",
     "statuses": {
       "active": "Активна",
       "postpone": "Відкладена",
       "finished": "Завершена"
     },
-    "deleteMessage_other": "Разом із ціллю буде видалено {{count}} запису. Цю дію не можна скасувати.",
     "editTitle": "Змінити ціль"
   },
   "entry": {
@@ -271,7 +271,10 @@
     "yearTitle": "Звіт за рік",
     "notFound": "Звіт не знайдено",
     "avgScore": "середня оцінка",
-    "activeDays": "активних днів",
+    "activeDays_one": "активний день",
+    "activeDays_few": "активні дні",
+    "activeDays_many": "активних днів",
+    "activeDays_other": "активних днів",
     "tone": "тон",
     "goals": "Цілі",
     "toneOfWeek": "Тон тижня",
@@ -281,7 +284,7 @@
     "scaleHigh": "зосереджено",
     "whatWorked": "Що спрацювало",
     "patterns": "Закономірності",
-    "insight": "Інсайт",
+    "insight": "Висновок",
     "comparedToPast": "Порівняно з минулим",
     "comparedToStartOfYear": "Порівняно з початком року",
     "bestMoment": "Найкращий момент",

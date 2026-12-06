@@ -5,9 +5,13 @@ export function dateLocale(lng: string): string {
   return lng === 'uk' ? 'uk-UA' : 'en-US';
 }
 
-/** An average score with one decimal, using the UI language's decimal separator ('4.2' / '4,2'). */
+/**
+ * An average score with one decimal, using the UI language's decimal separator ('4.2' / '4,2').
+ * Rounds with `toFixed` (as before) rather than Intl, whose rounding mode can differ per engine.
+ */
 export function formatScore(value: number, lng: string): string {
-  return value.toLocaleString(dateLocale(lng), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fixed = value.toFixed(1);
+  return lng === 'uk' ? fixed.replace('.', ',') : fixed;
 }
 
 // The report pipeline returns the tone as a fixed English word (a Literal in the

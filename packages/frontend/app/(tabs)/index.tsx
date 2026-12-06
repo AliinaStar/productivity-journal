@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
+import { dateLocale } from '@/utils/format';
 import { useGoals } from '@/db/goals';
 import { useEntries } from '@/db/entries';
 import { useSyncMeta } from '@/db/sync';
@@ -20,7 +21,7 @@ import { RecordEntrySheet } from '@/components/record-entry-sheet';
 import { NewGoalSheet } from '@/components/new-goal-sheet';
 
 function todayLabel() {
-  const locale = i18n.language === 'uk' ? 'uk-UA' : 'en-US';
+  const locale = dateLocale(i18n.language);
   return new Date().toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
