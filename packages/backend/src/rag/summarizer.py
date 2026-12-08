@@ -102,7 +102,15 @@ async def generate_goal_summaries(
     ]
 
     responses = await asyncio.gather(
-        *[llm.ainvoke([HumanMessage(content=p)]) for p in prompts]
+        *[
+            # Named per goal so the per-goal calls are told apart inside the
+            # report's trace; goal_id is an int, which the Langfuse mask keeps.
+            llm.ainvoke(
+                [HumanMessage(content=p)],
+                config={"run_name": "goal_summary", "metadata": {"goal_id": goal["goal_id"]}},
+            )
+            for p, goal in zip(prompts, goal_data)
+        ]
     )
 
     total_tokens = 0

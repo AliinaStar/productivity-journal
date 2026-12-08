@@ -6,6 +6,7 @@ No business logic lives here — only data access.
 
 from collections import defaultdict
 from datetime import date as date_type, date, datetime, timezone
+from typing import NamedTuple
 
 import numpy as np
 from sqlalchemy import and_, extract, func, or_, select, tuple_, update
@@ -100,6 +101,17 @@ async def report_states(
         }
 
 
+class ReportClaim(NamedTuple):
+    """A won claim: the report row being generated and which attempt this is.
+
+    The row exists before generation starts, so its id can tag the run's
+    Langfuse trace — every model call of one report is filterable by it.
+    """
+
+    report_id: int
+    attempt: int
+
+
 async def claim_report(
     user_id: int,
     period: str,
@@ -107,8 +119,8 @@ async def claim_report(
     period_end: date_type,
     stale_before: datetime,
     max_attempts: int,
-) -> bool:
-    """Take ownership of one period's generation. True if this caller got it.
+) -> ReportClaim | None:
+    """Take ownership of one period's generation. A claim if this caller got it, else None.
 
     Inserts the bookkeeping row if the period has never been seen, then moves
     it to 'running' and bumps ``attempts`` — but only from a state that may be
@@ -116,7 +128,7 @@ async def claim_report(
     older than *stale_before*, which belongs to a process that died holding it.
 
     The claim is a single conditional UPDATE, so two overlapping ticks cannot
-    both win it: the loser's UPDATE matches no row and it returns False. That
+    both win it: the loser's UPDATE matches no row and it returns None. That
     matters more than it used to, because a tick now works several periods and
     can overrun the hour.
     """
@@ -154,9 +166,11 @@ async def claim_report(
                 claimable,
             )
             .values(status="running", started_at=now, attempts=Report.attempts + 1)
+            .returning(Report.id, Report.attempts)
         )
+        row = result.one_or_none()
         await session.commit()
-        return result.rowcount > 0
+        return ReportClaim(report_id=row.id, attempt=row.attempts) if row else None
 
 
 async def finish_report(
