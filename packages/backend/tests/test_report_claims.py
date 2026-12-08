@@ -67,7 +67,7 @@ async def _claim(user_id: int, **over) -> bool:
         max_attempts=MAX_ATTEMPTS,
     )
     kwargs.update(over)
-    return await db.claim_report(**kwargs)
+    return await db.claim_report(**kwargs) is not None
 
 
 async def _state(user_id: int):

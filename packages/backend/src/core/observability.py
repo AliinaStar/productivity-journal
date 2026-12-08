@@ -7,13 +7,22 @@ shared client is configured with a global ``mask`` that redacts every
 free-text input/output/metadata value before anything is exported. Langfuse
 therefore only ever stores non-content signals — token usage, cost, latency,
 model, call structure, error status — plus the explicit non-sensitive tags we
-attach per trace (period type, internal user id).
+attach per trace (period type, internal user id, report id).
+
+The mask only touches observation input/output/metadata. Trace-level
+attributes set through ``langfuse_*`` keys and the remaining root metadata of a
+LangChain run are *propagated* attributes (OTel span attributes) and are
+exported as-is — so :func:`report_trace` puts only internal ids, period
+names and dates there, never anything a user wrote.
 """
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import date
 from functools import lru_cache
 from typing import Any
 
-from langfuse import Langfuse
+from langfuse import Langfuse, propagate_attributes
 from langfuse.langchain import CallbackHandler
 
 from src.core.settings import get_settings
@@ -87,3 +96,85 @@ def flush_langfuse() -> None:
     client = _client()
     if client is not None:
         client.flush()
+
+
+def report_trace_name(period: str) -> str:
+    """Langfuse trace name of one report run, e.g. ``report-week``."""
+    return f"report-{period}"
+
+
+@contextmanager
+def report_trace(
+    *,
+    user_id: int,
+    period: str,
+    report_id: int,
+    attempt: int,
+    period_start: date,
+    period_end: date,
+) -> Iterator[dict[str, Any]]:
+    """Trace one report-generation pipeline run; yields its LangChain config.
+
+    Usage::
+
+        with report_trace(...) as config:
+            await pipeline.ainvoke(inputs, config=config)
+
+    Every model call of the run lands in a single Langfuse trace, and every
+    observation in it (not only the root) carries:
+
+    - **trace name** ``report-<period>`` — cost per report type;
+    - **user id** — the internal user id;
+    - **session id** ``report-<report_id>`` — groups every attempt of the same
+      report, so a retried report shows its whole cost in one place;
+    - **metadata** ``report_id``, ``period``, ``period_start``, ``period_end``,
+      ``attempt``, and **tags** ``period:<period>``, ``report:<report_id>``.
+
+    Why a context manager and not only ``langfuse_*`` config metadata: the
+    Langfuse LangChain handler applies those keys by entering
+    ``propagate_attributes`` inside its own ``on_chain_start`` callback, and in
+    an async run LangChain executes sync handlers in a copied context, so the
+    attributes reached the root span only. The nested LLM generations — where
+    the cost is — were left without trace name or user id, and Langfuse's
+    per-observation filters and aggregations could not attribute them.
+    Entering ``propagate_attributes`` here, in the task that awaits the
+    pipeline, puts the attributes in the context every child span starts from.
+
+    Propagated values must be US-ASCII strings of at most 200 chars (the SDK
+    drops anything else), hence the ``str()`` everywhere. When Langfuse is not
+    configured nothing is entered and the config has no callbacks, so call
+    sites stay unconditional.
+    """
+    name = report_trace_name(period)
+    user = str(user_id)
+    session = f"report-{report_id}"
+    tags = [f"period:{period}", f"report:{report_id}"]
+    metadata = {
+        "report_id": str(report_id),
+        "period": period,
+        "period_start": period_start.isoformat(),
+        "period_end": period_end.isoformat(),
+        "attempt": str(attempt),
+    }
+    config: dict[str, Any] = {
+        "callbacks": get_langfuse_callbacks(),
+        "run_name": name,
+        "metadata": {
+            "langfuse_trace_name": name,
+            "langfuse_user_id": user,
+            "langfuse_session_id": session,
+            "langfuse_tags": tags,
+            **metadata,
+        },
+    }
+    if not config["callbacks"]:
+        yield config
+        return
+    with propagate_attributes(
+        trace_name=name,
+        user_id=user,
+        session_id=session,
+        tags=tags,
+        metadata=metadata,
+    ):
+        yield config

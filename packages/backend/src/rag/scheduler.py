@@ -39,7 +39,7 @@ from src.core.push import send_push
 from src.db.models import AuthCode, RefreshToken
 from src.db.session import get_async_sessionmaker
 from src.rag import db
-from src.core.observability import get_langfuse_callbacks
+from src.core.observability import report_trace
 from src.rag.pipeline import app as pipeline
 from src.rag.state import DateDict
 
@@ -119,7 +119,7 @@ async def _generate_one(
     abandoned either.
     """
     async with _semaphore:
-        claimed = await db.claim_report(
+        claim = await db.claim_report(
             user_id,
             period,
             period_start,
@@ -127,7 +127,7 @@ async def _generate_one(
             stale_before=datetime.now(timezone.utc) - RUNNING_STALE_AFTER,
             max_attempts=MAX_REPORT_ATTEMPTS,
         )
-        if not claimed:
+        if claim is None:
             return
 
         try:
@@ -139,25 +139,27 @@ async def _generate_one(
                 await db.finish_report(user_id, period, period_start, status="empty")
                 return
 
-            state = await pipeline.ainvoke(
-                {
-                    "period": period,
-                    "date": date_dict,
-                    "user_id": user_id,
-                },
-                # Callbacks propagate through LangGraph to every nested LLM call
-                # (create_report, the parallel summarizer calls) so the whole run
-                # lands in one trace. user_id/period are non-content dimensions for
-                # slicing cost & latency; the diary text in the prompts is masked
-                # by the client's global mask. Empty callbacks = Langfuse disabled.
-                config={
-                    "callbacks": get_langfuse_callbacks(),
-                    "metadata": {
-                        "langfuse_user_id": str(user_id),
-                        "langfuse_tags": [f"period:{period}"],
+            # One Langfuse trace per run: every nested LLM call (create_report,
+            # the parallel per-goal summaries) is named report-<period> and
+            # tagged with the user and report id, so one report's cost can be
+            # filtered. Diary text in prompts is masked by the client's global
+            # mask. A no-op when Langfuse is not configured.
+            with report_trace(
+                user_id=user_id,
+                period=period,
+                report_id=claim.report_id,
+                attempt=claim.attempt,
+                period_start=period_start,
+                period_end=period_end,
+            ) as trace_config:
+                state = await pipeline.ainvoke(
+                    {
+                        "period": period,
+                        "date": date_dict,
+                        "user_id": user_id,
                     },
-                },
-            )
+                    config=trace_config,
+                )
             if not state or not state.get("final_report"):
                 logger.warning("No report generated for user=%s period=%s date=%s", user_id, period, date_dict)
                 await db.finish_report(

@@ -111,10 +111,13 @@ async def create_report(state: ReportState) -> dict:
 
     llm = get_llm()
     t_start = time.time()
-    result = await llm.with_structured_output(schema, include_raw=True).ainvoke([
-        SystemMessage(content=system_prompt),
-        HumanMessage(content=user_prompt),
-    ])
+    result = await llm.with_structured_output(schema, include_raw=True).ainvoke(
+        [
+            SystemMessage(content=system_prompt),
+            HumanMessage(content=user_prompt),
+        ],
+        config={"run_name": f"create_{period}_report"},
+    )
     generation_time = time.time() - t_start
 
     if result.get("parsing_error") or result["parsed"] is None:
