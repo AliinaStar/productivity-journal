@@ -130,6 +130,10 @@ def report_trace(
     - **metadata** ``report_id``, ``period``, ``period_start``, ``period_end``,
       ``attempt``, and **tags** ``period:<period>``, ``report:<report_id>``.
 
+    The metadata is set only at trace level via ``propagate_attributes``. It
+    is kept out of the LangChain config metadata, which LangChain copies onto
+    every child observation, where the mask would turn it into redacted noise.
+
     Why a context manager and not only ``langfuse_*`` config metadata: the
     Langfuse LangChain handler applies those keys by entering
     ``propagate_attributes`` inside its own ``on_chain_start`` callback, and in
@@ -164,7 +168,6 @@ def report_trace(
             "langfuse_user_id": user,
             "langfuse_session_id": session,
             "langfuse_tags": tags,
-            **metadata,
         },
     }
     if not config["callbacks"]:

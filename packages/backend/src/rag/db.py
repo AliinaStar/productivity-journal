@@ -128,7 +128,7 @@ async def claim_report(
     older than *stale_before*, which belongs to a process that died holding it.
 
     The claim is a single conditional UPDATE, so two overlapping ticks cannot
-    both win it: the loser's UPDATE matches no row and it returns False. That
+    both win it: the loser's UPDATE matches no row and it returns None. That
     matters more than it used to, because a tick now works several periods and
     can overrun the hour.
     """
