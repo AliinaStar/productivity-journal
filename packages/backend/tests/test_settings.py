@@ -54,3 +54,13 @@ def test_database_url_composition():
 def test_default_app_env_is_production():
     # The secure default: anything not explicitly set to development is locked down.
     assert AppSettings.model_fields["app_env"].default == "production"
+
+
+def test_otp_expire_minutes_defaults_to_ten():
+    s = AppSettings(app_env="development", _env_file=None)
+    assert s.otp_expire_minutes == 10
+
+
+def test_otp_expire_minutes_must_be_positive():
+    with pytest.raises(ValidationError):
+        AppSettings(app_env="development", otp_expire_minutes=0, _env_file=None)

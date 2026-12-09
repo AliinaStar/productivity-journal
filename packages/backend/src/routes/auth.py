@@ -16,12 +16,18 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.dependencies import get_db
 from src.core.email import send_login_code
+from src.core.login_email import (
+    DEFAULT_EMAIL_LANGUAGE,
+    EmailLanguage,
+    language_from_user_language,
+    normalize_email_language,
+)
 from src.core.logging import get_logger
 from src.core.ratelimit import limiter
 from src.core.security import (
@@ -48,6 +54,17 @@ def _hash_code(code: str) -> str:
 
 class SendCodeRequest(BaseModel):
     email: EmailStr
+    # The app's UI language (e.g. "uk", "en"), used for the login-code email.
+    # Optional: older app builds don't send it.
+    language: str | None = None
+
+    @field_validator("language", mode="before")
+    @classmethod
+    def _lenient_language(cls, value: object) -> str | None:
+        # A malformed language must never block sign-in: ignore it instead.
+        if not isinstance(value, str) or len(value) > 35:
+            return None
+        return value
 
 
 class SendCodeResponse(BaseModel):
@@ -112,6 +129,21 @@ async def _get_or_create_user(session, email: str) -> tuple[User, bool]:
     return user, is_new
 
 
+async def _email_language(
+    session: AsyncSession, email: str, requested: str | None
+) -> EmailLanguage:
+    """Pick the login-email language: the app's UI language if it sent a
+    supported one, else the stored language of an existing user, else the
+    app's default."""
+    lang = normalize_email_language(requested)
+    if lang is not None:
+        return lang
+    stored = (await session.execute(
+        select(User.language).where(User.email == email)
+    )).scalars().first()
+    return language_from_user_language(stored) or DEFAULT_EMAIL_LANGUAGE
+
+
 @router.post("/send-code", response_model=SendCodeResponse)
 @limiter.limit("5/hour")
 async def send_code(
@@ -132,8 +164,11 @@ async def send_code(
         # the code-entry screen just like a normal send.
         return SendCodeResponse(detail="Code sent to your email.")
 
+    language = await _email_language(session, body.email, body.language)
     code = _generate_code()
-    expires_at = datetime.now(timezone.utc) + timedelta(minutes=10)
+    expires_at = datetime.now(timezone.utc) + timedelta(
+        minutes=settings.otp_expire_minutes
+    )
 
     # Invalidate previous unused codes for this email
     old_codes = await session.execute(
@@ -152,7 +187,7 @@ async def send_code(
     ))
     await session.commit()
 
-    await send_login_code(email=body.email, code=code)
+    await send_login_code(email=body.email, code=code, language=language)
     return SendCodeResponse(detail="Code sent to your email.")
 
 

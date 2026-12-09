@@ -9,15 +9,23 @@ import html
 
 import resend
 
+from src.core.login_email import (
+    DEFAULT_EMAIL_LANGUAGE,
+    EmailLanguage,
+    render_login_code_email,
+)
 from src.core.settings import get_settings
 
 
-async def send_login_code(email: str, code: str) -> None:
+async def send_login_code(
+    email: str, code: str, language: EmailLanguage = DEFAULT_EMAIL_LANGUAGE
+) -> None:
     """Send a 6-digit login code to *email* via Resend.
 
     Args:
-        email: Recipient address.
-        code:  6-digit one-time code.
+        email:    Recipient address.
+        code:     6-digit one-time code.
+        language: Email language (``uk`` / ``en``).
 
     Raises:
         RuntimeError: If the Resend API returns an error.
@@ -25,14 +33,15 @@ async def send_login_code(email: str, code: str) -> None:
     settings = get_settings()
     resend.api_key = settings.resend_api_key
 
+    rendered = render_login_code_email(
+        code, language, ttl_minutes=settings.otp_expire_minutes
+    )
     params: resend.Emails.SendParams = {
         "from": settings.email_from,
         "to": [email],
-        "subject": "Your login code",
-        "html": (
-            f"<p>Your login code is: <strong>{code}</strong></p>"
-            f"<p>It expires in 10 minutes.</p>"
-        ),
+        "subject": rendered.subject,
+        "html": rendered.html,
+        "text": rendered.text,
     }
 
     # The resend SDK is synchronous — run it in a worker thread so the
