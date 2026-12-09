@@ -11,7 +11,7 @@ import { setTokens } from '@/api-client/auth-store';
 const IS_DEV = process.env.EXPO_PUBLIC_APP_ENV === 'development';
 
 export default function LoginScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -38,7 +38,8 @@ export default function LoginScreen() {
       const res = await fetch(`${BASE_URL}/auth/send-code`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() }),
+        // The UI language picks the language of the login-code email.
+        body: JSON.stringify({ email: email.trim(), language: i18n.language }),
       });
       if (!res.ok) throw new Error();
       setStep('code');

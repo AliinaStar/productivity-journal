@@ -95,7 +95,7 @@ def _stub_external(monkeypatch):
     async def _fake_embed(_text: str) -> list[float]:
         return [0.0] * 768
 
-    async def _fake_send(email: str, code: str) -> None:  # noqa: ARG001
+    async def _fake_send(email: str, code: str, language: str = "en") -> None:  # noqa: ARG001
         return None
 
     monkeypatch.setattr(entries_module, "_embed", _fake_embed)

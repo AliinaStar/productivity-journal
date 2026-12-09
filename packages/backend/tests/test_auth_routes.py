@@ -1,5 +1,9 @@
 """Integration tests for the authentication routes."""
 
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
 from src.core.security import decode_token
 from src.core.settings import get_settings
 
@@ -54,6 +58,117 @@ def test_send_code_invalidates_previous_codes(client, db):
 def test_send_code_rejects_invalid_email(client):
     res = client.post("/auth/send-code", json={"email": "not-an-email"})
     assert res.status_code == 422
+
+
+# ---- send-code: email language & TTL ----------------------------------------
+
+@pytest.fixture()
+def sent_codes(monkeypatch):
+    """Record every login-code email the endpoint asks to send."""
+    from src.routes import auth as auth_module
+
+    sent: list[dict] = []
+
+    async def _record(email: str, code: str, language: str = "en") -> None:
+        sent.append({"email": email, "code": code, "language": language})
+
+    monkeypatch.setattr(auth_module, "send_login_code", _record)
+    return sent
+
+
+@pytest.mark.parametrize(
+    ("requested", "expected"),
+    [("uk", "uk"), ("uk-UA", "uk"), ("en", "en"), ("en_US", "en")],
+)
+def test_send_code_uses_requested_language(client, sent_codes, requested, expected):
+    res = client.post(
+        "/auth/send-code", json={"email": "lang@example.com", "language": requested}
+    )
+    assert res.status_code == 200
+    assert sent_codes[-1]["language"] == expected
+    assert sent_codes[-1]["email"] == "lang@example.com"
+    assert len(sent_codes[-1]["code"]) == 6
+
+
+def test_send_code_without_language_new_user_defaults_to_english(client, sent_codes):
+    # Old app builds don't send a language and the user doesn't exist yet.
+    res = client.post("/auth/send-code", json={"email": "fresh@example.com"})
+    assert res.status_code == 200
+    assert sent_codes[-1]["language"] == "en"
+
+
+def test_send_code_without_language_uses_stored_user_language(
+    client, db, make_user, sent_codes
+):
+    make_user("stored@example.com")
+    db.execute(
+        'UPDATE "user" SET language = %s WHERE email = %s',
+        ("Ukrainian", "stored@example.com"),
+    )
+    res = client.post("/auth/send-code", json={"email": "stored@example.com"})
+    assert res.status_code == 200
+    assert sent_codes[-1]["language"] == "uk"
+
+
+def test_send_code_requested_language_beats_stored(client, db, make_user, sent_codes):
+    make_user("both@example.com")
+    db.execute(
+        'UPDATE "user" SET language = %s WHERE email = %s',
+        ("Ukrainian", "both@example.com"),
+    )
+    client.post("/auth/send-code", json={"email": "both@example.com", "language": "en"})
+    assert sent_codes[-1]["language"] == "en"
+
+
+def test_send_code_unsupported_language_falls_back(client, db, make_user, sent_codes):
+    # Unknown UI locale -> stored language; unknown stored language -> default.
+    make_user("fallback@example.com")
+    db.execute(
+        'UPDATE "user" SET language = %s WHERE email = %s',
+        ("Ukrainian", "fallback@example.com"),
+    )
+    client.post(
+        "/auth/send-code", json={"email": "fallback@example.com", "language": "pl"}
+    )
+    assert sent_codes[-1]["language"] == "uk"
+
+    db.execute(
+        'UPDATE "user" SET language = %s WHERE email = %s',
+        ("Polish", "fallback@example.com"),
+    )
+    client.post(
+        "/auth/send-code", json={"email": "fallback@example.com", "language": "pl"}
+    )
+    assert sent_codes[-1]["language"] == "en"
+
+
+def test_send_code_null_language_is_accepted(client, sent_codes):
+    res = client.post(
+        "/auth/send-code", json={"email": "null@example.com", "language": None}
+    )
+    assert res.status_code == 200
+    assert sent_codes[-1]["language"] == "en"
+
+
+def test_send_code_rejects_overlong_language(client, sent_codes):
+    res = client.post(
+        "/auth/send-code", json={"email": "long@example.com", "language": "x" * 36}
+    )
+    assert res.status_code == 422
+    assert sent_codes == []
+
+
+def test_send_code_expiry_follows_setting(client, db, monkeypatch, sent_codes):
+    monkeypatch.setattr(get_settings(), "otp_expire_minutes", 30)
+    before = datetime.now(timezone.utc)
+    client.post("/auth/send-code", json={"email": "ttl@example.com"})
+    expires_at = db.execute(
+        "SELECT expires_at FROM auth_code WHERE email = %s", ("ttl@example.com",)
+    ).fetchone()[0]
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    delta = expires_at - before
+    assert timedelta(minutes=29) < delta <= timedelta(minutes=31)
 
 
 # ---- verify-code -----------------------------------------------------------

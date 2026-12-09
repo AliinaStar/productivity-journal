@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import computed_field, model_validator
+from pydantic import Field, computed_field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _ENV_FILE = Path(__file__).parent.parent.parent / ".env"
@@ -70,6 +70,8 @@ class AppSettings(BaseSettings):
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 30
     otp_max_attempts: int = 5
+    # How long an emailed login code stays valid. The email text is derived from it.
+    otp_expire_minutes: int = Field(default=10, ge=1)
 
     # Store-review test account. When both are set, this single email logs in
     # with a fixed code (no email is sent, no OTP is checked) so app-store
