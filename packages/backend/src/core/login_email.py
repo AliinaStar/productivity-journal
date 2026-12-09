@@ -76,7 +76,7 @@ _TEXTS: dict[EmailLanguage, dict[str, str]] = {
             "Введи його в застосунку на екрані входу."
         ),
         "not_you": (
-            "Якщо це не ти намагаєшся увійти, просто проігноруй цей лист — "
+            "Якщо вхід був не від тебе, просто проігноруй цей лист — "
             "без коду ніхто не зможе увійти у твій акаунт."
         ),
         "dont_share": "Нікому не повідомляй цей код.",
@@ -92,7 +92,7 @@ _TEXTS: dict[EmailLanguage, dict[str, str]] = {
             "Enter it on the sign-in screen in the app."
         ),
         "not_you": (
-            "If you didn't try to sign in, just ignore this email — "
+            "If this sign-in wasn't you, just ignore this email — "
             "nobody can sign in to your account without this code."
         ),
         "dont_share": "Never share this code with anyone.",
@@ -139,10 +139,12 @@ def render_login_code_email(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
 <title>{e(t["subject"])}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#F5F4F0;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{e(validity)}</div>
+<body style="margin:0;padding:0;background-color:#F5F4F0;color-scheme:light;">
+<div style="display:none;mso-hide:all;max-height:0;overflow:hidden;opacity:0;">{e(validity)}{"&zwnj;&nbsp;" * 30}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5F4F0;">
 <tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;background-color:#FFFFFF;border-radius:16px;">

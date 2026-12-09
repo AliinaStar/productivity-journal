@@ -85,7 +85,7 @@ def test_render_ukrainian():
         assert "Привіт!" in body
         assert "482913" in body
         assert "Код дійсний 10 хвилин" in body
-        assert "просто проігноруй цей лист" in body
+        assert "Якщо вхід був не від тебе, просто проігноруй цей лист" in body
         assert "без коду ніхто не зможе увійти" in body
     assert '<html lang="uk">' in r.html
 
@@ -97,9 +97,12 @@ def test_render_english():
         assert "Hi!" in body
         assert "482913" in body
         assert "valid for 10 minutes" in body
+        assert "If this sign-in wasn" in body
         assert "ignore this email" in body
         assert "nobody can sign in to your account without this code" in body
     assert '<html lang="en">' in r.html
+    assert "If this sign-in wasn't you" in r.text
+    assert "If this sign-in wasn&#x27;t you" in r.html
 
 
 def test_render_ttl_comes_from_argument():
@@ -127,6 +130,8 @@ def test_render_is_self_contained():
     assert "<link" not in lowered
     assert "http://" not in lowered and "https://" not in lowered
     assert "<style" not in lowered  # inline styles only
+    assert '<meta name="color-scheme" content="light">' in r.html
+    assert "mso-hide:all" in r.html
 
 
 def test_render_escapes_dynamic_values():

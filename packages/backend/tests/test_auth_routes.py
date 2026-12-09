@@ -150,12 +150,14 @@ def test_send_code_null_language_is_accepted(client, sent_codes):
     assert sent_codes[-1]["language"] == "en"
 
 
-def test_send_code_rejects_overlong_language(client, sent_codes):
+@pytest.mark.parametrize("bad", ["x" * 36, 42, ["uk"], {"lang": "uk"}])
+def test_send_code_ignores_malformed_language(client, sent_codes, bad):
+    # A malformed language must never block sign-in: it is ignored.
     res = client.post(
-        "/auth/send-code", json={"email": "long@example.com", "language": "x" * 36}
+        "/auth/send-code", json={"email": "long@example.com", "language": bad}
     )
-    assert res.status_code == 422
-    assert sent_codes == []
+    assert res.status_code == 200
+    assert sent_codes[-1]["language"] == "en"
 
 
 def test_send_code_expiry_follows_setting(client, db, monkeypatch, sent_codes):

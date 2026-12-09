@@ -16,7 +16,7 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, field_validator
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -56,7 +56,15 @@ class SendCodeRequest(BaseModel):
     email: EmailStr
     # The app's UI language (e.g. "uk", "en"), used for the login-code email.
     # Optional: older app builds don't send it.
-    language: str | None = Field(default=None, max_length=35)
+    language: str | None = None
+
+    @field_validator("language", mode="before")
+    @classmethod
+    def _lenient_language(cls, value: object) -> str | None:
+        # A malformed language must never block sign-in: ignore it instead.
+        if not isinstance(value, str) or len(value) > 35:
+            return None
+        return value
 
 
 class SendCodeResponse(BaseModel):
