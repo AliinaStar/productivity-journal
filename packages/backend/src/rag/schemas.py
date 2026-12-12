@@ -30,9 +30,6 @@ class WeekReport(BaseModel):
     )
     goals: list[GoalProgress]
     tone: ToneAssessment
-    # No ``what_worked`` here on purpose: weekly reports dropped that section
-    # (month and year reports keep it). Weekly rows stored before the change
-    # still have the key in ``final_report``; clients must treat it as absent.
 
 
 class MonthGoalProgress(BaseModel):

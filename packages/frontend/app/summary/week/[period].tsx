@@ -88,10 +88,6 @@ export default function WeekReport() {
           <Text style={s.toneDesc}>{tone.description}</Text>
         </View>
       )}
-
-      {/* Weekly reports no longer have a "What worked" section. Reports
-          generated before that change still carry `what_worked` in their
-          cached JSON; it is deliberately not rendered. */}
     </ScrollView>
   );
 }
