@@ -30,7 +30,6 @@ class WeekReport(BaseModel):
     )
     goals: list[GoalProgress]
     tone: ToneAssessment
-    what_worked: list[WhatWorkedItem] = Field(min_length=2, max_length=4)
 
 
 class MonthGoalProgress(BaseModel):
