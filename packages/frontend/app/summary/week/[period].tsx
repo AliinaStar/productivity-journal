@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { ScrollView, View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useReports } from '@/db/reports';
 
@@ -9,28 +9,6 @@ const C = {
   textPrimary: '#2C2C2A', textSecondary: '#5F5E5A', textMuted: '#888780',
   border: '#EBEBEB', statBg: 'rgba(255,255,255,0.65)',
 };
-
-const PILL_COLORS = [
-  { bg: '#EEEDFE', text: '#534AB7' },
-  { bg: '#E4DFFF', text: '#3D3590' },
-  { bg: '#DDD8FF', text: '#26215C' },
-  { bg: '#F0EEFF', text: '#6A63C4' },
-  { bg: '#E8E4FF', text: '#4A4290' },
-];
-
-function WorkedItem({ title, description, index }: { title: string; description: string; index: number }) {
-  const [open, setOpen] = useState(false);
-  const pc = PILL_COLORS[index % PILL_COLORS.length];
-  return (
-    <View style={s.wItem}>
-      <TouchableOpacity style={s.wToggle} onPress={() => setOpen(o => !o)} activeOpacity={0.7}>
-        <Text style={[s.wPill, { backgroundColor: pc.bg, color: pc.text }]}>{title}</Text>
-        <Text style={[s.wChev, open && s.wChevOpen]}>›</Text>
-      </TouchableOpacity>
-      {open && <Text style={s.wDetail}>{description}</Text>}
-    </View>
-  );
-}
 
 export default function WeekReport() {
   const { period } = useLocalSearchParams<{ period: string }>();
@@ -111,14 +89,9 @@ export default function WeekReport() {
         </View>
       )}
 
-      {data.what_worked?.length > 0 && (
-        <View style={[s.card, s.workedCard]}>
-          <Text style={[s.clabel, s.workedLabel]}>What worked</Text>
-          {data.what_worked.map((w: any, i: number) => (
-            <WorkedItem key={i} title={w.title} description={w.description} index={i} />
-          ))}
-        </View>
-      )}
+      {/* Weekly reports no longer have a "What worked" section. Reports
+          generated before that change still carry `what_worked` in their
+          cached JSON; it is deliberately not rendered. */}
     </ScrollView>
   );
 }
@@ -150,12 +123,4 @@ const s = StyleSheet.create({
   scaleLabels: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
   scaleLbl: { fontSize: 9, color: '#B4B2A9' },
   toneDesc: { fontSize: 13, color: C.textSecondary, lineHeight: 20 },
-  workedCard: { padding: 0, overflow: 'hidden' },
-  workedLabel: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, marginBottom: 0, borderBottomWidth: 0.5, borderBottomColor: C.border },
-  wItem: { borderBottomWidth: 0.5, borderBottomColor: C.border },
-  wToggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 11, paddingHorizontal: 16 },
-  wPill: { fontSize: 12, paddingVertical: 4, paddingHorizontal: 12, borderRadius: 20, overflow: 'hidden', flex: 1, marginRight: 8 },
-  wChev: { fontSize: 18, color: '#C8C7C2' },
-  wChevOpen: { transform: [{ rotate: '90deg' }] },
-  wDetail: { fontSize: 12, color: C.textSecondary, lineHeight: 19, paddingHorizontal: 16, paddingBottom: 12 },
 });
