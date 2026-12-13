@@ -28,7 +28,11 @@ export default function OverviewScreen() {
   const { period: periodParam } = useLocalSearchParams<{ period?: string }>();
   const [tab, setTab] = useState<PeriodType>(isPeriodType(periodParam) ? periodParam : 'week');
   useEffect(() => {
-    if (isPeriodType(periodParam)) setTab(periodParam);
+    if (!isPeriodType(periodParam)) return;
+    setTab(periodParam);
+    // Consumed: clear it so the next push for the same period applies again
+    // and the tab does not snap back to it later.
+    router.setParams({ period: undefined });
   }, [periodParam]);
   const [items, setItems] = useState<ReportCache[]>([]);
   const [loading, setLoading] = useState(true);

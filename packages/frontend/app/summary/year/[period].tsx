@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScrollView, View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useReportDetail } from '@/hooks/useReportDetail';
+import { ReportLoadError } from '@/components/report-load-error';
 
 const C = {
   bg: '#F5F4F0', heroBg: '#26215C', card: '#FFFFFF',
@@ -57,9 +58,10 @@ function WorkedItem({ title, description, index }: { title: string; description:
 export default function YearReport() {
   const { t } = useTranslation();
   // Fetches the report when it is not cached yet (opened from a push).
-  const { data, meta, loading } = useReportDetail('year');
+  const { data, meta, loading, error, retry } = useReportDetail('year');
 
   if (loading) return <ActivityIndicator style={s.loader} color={C.purple} />;
+  if (error) return <ReportLoadError onRetry={retry} />;
   if (!data) return <Text style={s.error}>{t('summary.reportNotFound')}</Text>;
 
   const tone = data.tone ?? {};

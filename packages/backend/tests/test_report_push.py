@@ -47,6 +47,7 @@ def test_push_data_names_the_report(sent):
         "period": "week",
         "period_start": "2026-12-07",
         "period_end": "2026-12-13",
+        "user_id": 1,
     }
 
 
@@ -89,6 +90,8 @@ def test_generated_report_push_carries_its_own_period(monkeypatch, sent):
     monkeypatch.setattr(scheduler.db, "count_entries", _count)
     monkeypatch.setattr(scheduler.db, "save_report", _save)
     monkeypatch.setattr(scheduler.pipeline, "ainvoke", _invoke)
+    # Explicit, so the test never depends on Langfuse being unconfigured here.
+    monkeypatch.setattr(scheduler, "get_langfuse_callbacks", lambda: [])
 
     _run(
         scheduler._generate_one(

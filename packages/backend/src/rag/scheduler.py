@@ -85,13 +85,17 @@ _REPORT_PUSH_TEXTS = {
 }
 
 
-def _report_ready_data(period: str, period_start: date, period_end: date) -> dict:
+def _report_ready_data(
+    user_id: int, period: str, period_start: date, period_end: date
+) -> dict:
     """The ``data`` payload of a 'report is ready' push.
 
     The app reads it when the notification is tapped and opens that exact
     report. ``period_start`` is what ``GET /reports`` is keyed by, so the app
     can fetch the report if it has not synced it yet; ``period_end`` lets it
-    cache the report without a second request. Keys are only ever added here:
+    cache the report without a second request. ``user_id`` lets the app ignore
+    a tap on a push left in the tray by an account that has since signed out.
+    Keys are only ever added here:
     builds already in users' hands read ``type`` / ``period`` and ignore the rest.
     """
     return {
@@ -99,6 +103,7 @@ def _report_ready_data(period: str, period_start: date, period_end: date) -> dic
         "period": period,
         "period_start": period_start.isoformat(),
         "period_end": period_end.isoformat(),
+        "user_id": user_id,
     }
 
 
@@ -115,7 +120,7 @@ async def _notify_report_ready(
         token=user.expo_push_token,
         title=texts["title"],
         body=texts[period],
-        data=_report_ready_data(period, period_start, period_end),
+        data=_report_ready_data(user_id, period, period_start, period_end),
     )
 
 

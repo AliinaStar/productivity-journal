@@ -173,9 +173,10 @@ export function useSync() {
     periodKey: string,
     periodStart: string,
     periodEnd: string,
+    signal?: AbortSignal,
   ): Promise<void> {
     await requireUserId();
-    const remote = await ReportsApi.fetchReport(period, periodStart);
+    const remote = await ReportsApi.fetchReport(period, periodStart, signal);
 
     if (!remote?.final_report) return;
 

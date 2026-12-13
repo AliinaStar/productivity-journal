@@ -42,3 +42,16 @@ export function isPeriodType(value: unknown): value is PeriodType {
 export function isIsoDate(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
+
+/**
+ * True when the push names a user and it is not the one signed in now.
+ *
+ * Pushes carry `user_id` since it was added alongside the dates; older ones
+ * (and an unknown signed-in user) are never rejected on this ground.
+ */
+export function pushIsForAnotherUser(data: unknown, signedInUserId: number | null): boolean {
+  if (!data || typeof data !== 'object' || signedInUserId == null) return false;
+  const pushUserId = (data as Record<string, unknown>).user_id;
+  if (typeof pushUserId !== 'number' || !Number.isFinite(pushUserId)) return false;
+  return pushUserId !== signedInUserId;
+}

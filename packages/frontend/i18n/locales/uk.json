@@ -117,7 +117,9 @@
     "activeDays_few": "{{count}} активних дні",
     "activeDays_many": "{{count}} активних днів",
     "activeDays_other": "{{count}} активних днів",
-    "reportNotFound": "Звіт не знайдено"
+    "reportNotFound": "Звіт не знайдено",
+    "reportLoadFailed": "Не вдалося завантажити звіт. Перевір з'єднання і спробуй ще раз.",
+    "retry": "Спробувати ще раз"
   },
   "login": {
     "appName": "Litopys",
