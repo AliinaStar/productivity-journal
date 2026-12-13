@@ -85,7 +85,26 @@ _REPORT_PUSH_TEXTS = {
 }
 
 
-async def _notify_report_ready(user_id: int, period: str) -> None:
+def _report_ready_data(period: str, period_start: date, period_end: date) -> dict:
+    """The ``data`` payload of a 'report is ready' push.
+
+    The app reads it when the notification is tapped and opens that exact
+    report. ``period_start`` is what ``GET /reports`` is keyed by, so the app
+    can fetch the report if it has not synced it yet; ``period_end`` lets it
+    cache the report without a second request. Keys are only ever added here:
+    builds already in users' hands read ``type`` / ``period`` and ignore the rest.
+    """
+    return {
+        "type": "report_ready",
+        "period": period,
+        "period_start": period_start.isoformat(),
+        "period_end": period_end.isoformat(),
+    }
+
+
+async def _notify_report_ready(
+    user_id: int, period: str, period_start: date, period_end: date
+) -> None:
     """Send a 'report is ready' push to the user, if they have a device token."""
     user = await db.get_user(user_id)
     if not user or not user.expo_push_token:
@@ -96,7 +115,7 @@ async def _notify_report_ready(user_id: int, period: str) -> None:
         token=user.expo_push_token,
         title=texts["title"],
         body=texts[period],
-        data={"type": "report_ready", "period": period},
+        data=_report_ready_data(period, period_start, period_end),
     )
 
 
@@ -180,7 +199,7 @@ async def _generate_one(
                 tokens_used=state.get("tokens_used"),
                 generation_time=state.get("generation_time"),
             )
-            await _notify_report_ready(user_id, period)
+            await _notify_report_ready(user_id, period, period_start, period_end)
         except Exception as exc:
             logger.exception("Failed to generate report for user=%s period=%s", user_id, period)
             # 'failed' is not final while attempts remain: claim_report will

@@ -116,7 +116,8 @@
     "activeDays_one": "{{count}} активний день",
     "activeDays_few": "{{count}} активних дні",
     "activeDays_many": "{{count}} активних днів",
-    "activeDays_other": "{{count}} активних днів"
+    "activeDays_other": "{{count}} активних днів",
+    "reportNotFound": "Звіт не знайдено"
   },
   "login": {
     "appName": "Litopys",

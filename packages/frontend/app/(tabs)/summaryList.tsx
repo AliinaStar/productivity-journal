@@ -1,13 +1,14 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, FlatList, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useReports } from '@/db/reports';
 import { useSync } from '@/hooks/useSync';
 import { ReportCache, PeriodType } from '@/db/types';
 import { periodLabel } from '@/utils/period';
+import { isPeriodType } from '@/utils/reportPush';
 import { Bounded } from '@/components/bounded';
 
 const TABS: PeriodType[] = ['week', 'month', 'year'];
@@ -22,7 +23,13 @@ export default function OverviewScreen() {
   const insets = useSafeAreaInsets();
   const reportsDb = useReports();
   const { syncReports } = useSync();
-  const [tab, setTab] = useState<PeriodType>('week');
+  // `?period=` comes from a "report is ready" push that does not name the
+  // report (sent before pushes carried its dates): open that period's tab.
+  const { period: periodParam } = useLocalSearchParams<{ period?: string }>();
+  const [tab, setTab] = useState<PeriodType>(isPeriodType(periodParam) ? periodParam : 'week');
+  useEffect(() => {
+    if (isPeriodType(periodParam)) setTab(periodParam);
+  }, [periodParam]);
   const [items, setItems] = useState<ReportCache[]>([]);
   const [loading, setLoading] = useState(true);
 

@@ -4,6 +4,7 @@ import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { setupNotifications, clearDeliveredNotifications } from '@/utils/notifications';
 import { useAutoSync } from '@/hooks/useAutoSync';
+import { useReportPushNavigation } from '@/hooks/useReportPushNavigation';
 import { useResponsive } from '@/hooks/useResponsive';
 import { NavIcon, NavShape } from '@/components/nav-icon';
 import { NavRail } from '@/components/nav-rail';
@@ -26,6 +27,10 @@ export default function TabsLayout() {
   // Auto-sync on app foreground and when connectivity is restored, so data
   // entered offline gets pushed without a manual sync button.
   useAutoSync();
+
+  // Tapping a "report is ready" push opens that report — from a cold start
+  // and when the app was in the background.
+  useReportPushNavigation();
 
   // The tabs area only mounts for authenticated users, so the push token
   // registration call is guaranteed to have a session.

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
-import { useReports } from '@/db/reports';
+import { useTranslation } from 'react-i18next';
+import { useReportDetail } from '@/hooks/useReportDetail';
 
 const C = {
   bg: '#F5F4F0', heroBg: '#EEEDFE', card: '#FFFFFF',
@@ -45,24 +45,12 @@ function WorkedItem({ title, description, index }: { title: string; description:
 }
 
 export default function MonthReport() {
-  const { period } = useLocalSearchParams<{ period: string }>();
-  const reports = useReports();
-  const [data, setData] = useState<any>(null);
-  const [meta, setMeta] = useState<{ avg_productivity: number | null; active_days: number } | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    reports.get('month', decodeURIComponent(period)).then(cached => {
-      if (cached) {
-        setData(JSON.parse(cached.data));
-        setMeta({ avg_productivity: cached.avg_productivity, active_days: cached.active_days });
-      }
-      setLoading(false);
-    });
-  }, [period]);
+  const { t } = useTranslation();
+  // Fetches the report when it is not cached yet (opened from a push).
+  const { data, meta, loading } = useReportDetail('month');
 
   if (loading) return <ActivityIndicator style={s.loader} color={C.purple} />;
-  if (!data) return <Text style={s.error}>Звіт не знайдено</Text>;
+  if (!data) return <Text style={s.error}>{t('summary.reportNotFound')}</Text>;
 
   const tone = data.tone ?? {};
   const activeSegs = tone.scale ? Array.from({ length: tone.scale }, (_, i) => i) : [];
