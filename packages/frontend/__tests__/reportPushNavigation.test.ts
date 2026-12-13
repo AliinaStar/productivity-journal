@@ -100,7 +100,11 @@ describe('pushIsForAnotherUser', () => {
   it('only rejects a known, different user', () => {
     expect(pushIsForAnotherUser({ user_id: 1 }, 2)).toBe(true);
     expect(pushIsForAnotherUser({ user_id: 1 }, 1)).toBe(false);
-    expect(pushIsForAnotherUser({ user_id: '1' }, 2)).toBe(false);
+    // FCM on Android delivers data values as strings.
+    expect(pushIsForAnotherUser({ user_id: '1' }, 2)).toBe(true);
+    expect(pushIsForAnotherUser({ user_id: '2' }, 2)).toBe(false);
+    expect(pushIsForAnotherUser({ user_id: 'abc' }, 2)).toBe(false);
+    expect(pushIsForAnotherUser({ user_id: '' }, 2)).toBe(false);
     expect(pushIsForAnotherUser({}, 2)).toBe(false);
     expect(pushIsForAnotherUser({ user_id: 1 }, null)).toBe(false);
     expect(pushIsForAnotherUser(undefined, 2)).toBe(false);

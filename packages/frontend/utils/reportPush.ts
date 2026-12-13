@@ -51,7 +51,10 @@ export function isIsoDate(value: unknown): value is string {
  */
 export function pushIsForAnotherUser(data: unknown, signedInUserId: number | null): boolean {
   if (!data || typeof data !== 'object' || signedInUserId == null) return false;
-  const pushUserId = (data as Record<string, unknown>).user_id;
-  if (typeof pushUserId !== 'number' || !Number.isFinite(pushUserId)) return false;
+  const raw = (data as Record<string, unknown>).user_id;
+  // Android (FCM) may deliver data values as strings: accept "123" too.
+  const pushUserId =
+    typeof raw === 'number' ? raw : typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : NaN;
+  if (!Number.isFinite(pushUserId)) return false;
   return pushUserId !== signedInUserId;
 }

@@ -32,6 +32,8 @@ interface LoadArgs {
     signal: AbortSignal,
   ) => Promise<void>;
   timeoutMs?: number;
+  /** Aborts the fetch from outside, e.g. when the screen unmounts. */
+  signal?: AbortSignal;
 }
 
 /**
@@ -45,13 +47,16 @@ interface LoadArgs {
  *    not finish within `timeoutMs`. The screen offers a retry.
  */
 export async function loadReport({
-  periodType, periodKey, start, end, get, pull, timeoutMs = REPORT_FETCH_TIMEOUT_MS,
+  periodType, periodKey, start, end, get, pull, timeoutMs = REPORT_FETCH_TIMEOUT_MS, signal,
 }: LoadArgs): Promise<ReportLoadResult> {
   const cached = await get(periodType, periodKey).catch(() => null);
   if (cached) return { status: 'ready', report: cached };
   if (!isIsoDate(start) || !isIsoDate(end)) return { status: 'not_found' };
 
   const controller = new AbortController();
+  const onOuterAbort = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener('abort', onOuterAbort);
   let timer: ReturnType<typeof setTimeout> | undefined;
   // The abort cancels the request itself; the race also ends the wait when
   // something that ignores the signal (token refresh, SQLite) is what stalls.
@@ -70,6 +75,7 @@ export async function loadReport({
     return { status: 'error' };
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener('abort', onOuterAbort);
   }
 }
 
@@ -91,6 +97,8 @@ export function useReportDetail<T = any>(periodType: PeriodType) {
 
   useEffect(() => {
     let cancelled = false;
+    // Cancels the request when the screen unmounts or its params change.
+    const controller = new AbortController();
     (async () => {
       setLoading(true);
       setError(false);
@@ -101,6 +109,7 @@ export function useReportDetail<T = any>(periodType: PeriodType) {
         end,
         get: reports.get,
         pull: pullReport,
+        signal: controller.signal,
       });
       if (cancelled) return;
 
@@ -123,6 +132,7 @@ export function useReportDetail<T = any>(periodType: PeriodType) {
     })();
     return () => {
       cancelled = true;
+      controller.abort();
     };
     // `reports` / `pullReport` are new objects every render; listing them
     // would refetch on every render. The route params are what matter.

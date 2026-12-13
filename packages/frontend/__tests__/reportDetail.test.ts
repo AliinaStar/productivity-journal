@@ -66,13 +66,31 @@ describe('loadReport', () => {
     expect(signal?.aborted).toBe(true);
   });
 
-  it('treats an unreadable cache as a miss', async () => {
-    const result = await loadReport({
+  it('treats an unreadable cache as a miss and fetches', async () => {
+    const pull = jest.fn(async () => {});
+    const get = jest.fn()
+      .mockRejectedValueOnce(new Error('db closed'))
+      .mockResolvedValueOnce(report);
+    const result = await loadReport({ ...base, get, pull });
+    expect(pull).toHaveBeenCalledWith('week', '2026-W50', '2026-12-07', '2026-12-13', expect.anything());
+    expect(result).toEqual({ status: 'ready', report });
+  });
+
+  it('aborts the request when the caller cancels', async () => {
+    const outer = new AbortController();
+    let signal: AbortSignal | undefined;
+    const pending = loadReport({
       ...base,
-      start: undefined,
-      get: async () => { throw new Error('db closed'); },
-      pull: jest.fn(),
+      get: async () => null,
+      pull: (_p, _k, _s, _e, sig) => {
+        signal = sig;
+        return new Promise<void>((_, reject) => sig.addEventListener('abort', () => reject(new Error('aborted'))));
+      },
+      signal: outer.signal,
     });
-    expect(result).toEqual({ status: 'not_found' });
+    await new Promise(r => setTimeout(r, 0));
+    outer.abort();
+    expect(await pending).toEqual({ status: 'error' });
+    expect(signal?.aborted).toBe(true);
   });
 });
