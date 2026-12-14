@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { apiFetch } from '@/api-client/client';
 import { APP_LANGUAGES, APP_LANGUAGE_LABELS, AppLanguage, setAppLanguage } from '@/utils/locale';
+import { KeyboardScrollView } from '@/components/keyboard-scroll-view';
 
 const GENDER_KEYS = ['female', 'male', 'unspecified'] as const;
 const AGE_GROUPS = ['13-17', '18-24', '25-34', '35-44', '45-54', '55+'] as const;
@@ -59,7 +60,7 @@ export default function SettingsScreen() {
   }
 
   return (
-    <ScrollView style={s.scroll} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+    <KeyboardScrollView style={s.scroll} contentContainerStyle={s.content}>
       <Text style={s.title}>{t('settings.title')}</Text>
 
       <Text style={s.label}>{t('settings.nameLabel')}</Text>
@@ -100,7 +101,7 @@ export default function SettingsScreen() {
       <TouchableOpacity style={s.cancelBtn} onPress={() => router.back()} activeOpacity={0.7}>
         <Text style={s.cancelText}>{t('settings.cancel')}</Text>
       </TouchableOpacity>
-    </ScrollView>
+    </KeyboardScrollView>
   );
 }
 

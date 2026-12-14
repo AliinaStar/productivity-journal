@@ -1,19 +1,16 @@
 import { useState } from 'react';
 import {
-  View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
-  ScrollView,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { apiFetch } from '@/api-client/client';
+import { KeyboardScrollView } from '@/components/keyboard-scroll-view';
 
 export default function FeedbackScreen() {
   const { t } = useTranslation();
@@ -42,40 +39,34 @@ export default function FeedbackScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={s.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView style={s.scroll} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-        <Text style={s.intro}>{t('feedback.intro')}</Text>
+    <KeyboardScrollView style={s.scroll} contentContainerStyle={s.content}>
+      <Text style={s.intro}>{t('feedback.intro')}</Text>
 
-        <TextInput
-          style={s.input}
-          placeholder={t('feedback.placeholder')}
-          placeholderTextColor="#B4B2A9"
-          value={message}
-          onChangeText={setMessage}
-          multiline
-          textAlignVertical="top"
-          maxLength={2000}
-          autoFocus
-        />
+      <TextInput
+        style={s.input}
+        placeholder={t('feedback.placeholder')}
+        placeholderTextColor="#B4B2A9"
+        value={message}
+        onChangeText={setMessage}
+        multiline
+        textAlignVertical="top"
+        maxLength={2000}
+        autoFocus
+      />
 
-        <TouchableOpacity
-          style={[s.btn, !message.trim() && s.btnDisabled]}
-          onPress={handleSend}
-          disabled={sending || !message.trim()}
-          activeOpacity={0.8}
-        >
-          {sending ? <ActivityIndicator color="#fff" /> : <Text style={s.btnText}>{t('feedback.send')}</Text>}
-        </TouchableOpacity>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      <TouchableOpacity
+        style={[s.btn, !message.trim() && s.btnDisabled]}
+        onPress={handleSend}
+        disabled={sending || !message.trim()}
+        activeOpacity={0.8}
+      >
+        {sending ? <ActivityIndicator color="#fff" /> : <Text style={s.btnText}>{t('feedback.send')}</Text>}
+      </TouchableOpacity>
+    </KeyboardScrollView>
   );
 }
 
 const s = StyleSheet.create({
-  flex: { flex: 1, backgroundColor: '#F5F4F0' },
   scroll: { flex: 1, backgroundColor: '#F5F4F0' },
   content: { padding: 24 },
   intro: { fontSize: 14, color: '#5F5E5A', lineHeight: 20, marginBottom: 20 },
