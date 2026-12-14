@@ -122,7 +122,9 @@ const s = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '800', color: '#26215C' },
   subtitle: { fontSize: 12, fontWeight: '500', color: '#928F87', marginTop: 2 },
   label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, color: '#B4B2A9', marginTop: 16, marginBottom: 8 },
-  input: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#E7E4DD', borderRadius: 14, padding: 12, height: 88, fontSize: 14, color: '#2C2C2A', textAlignVertical: 'top' },
+  // Grows with the note up to a cap, then scrolls inside the field — keeps the
+  // sheet (and its buttons) above the keyboard on small phones.
+  input: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#E7E4DD', borderRadius: 14, padding: 12, minHeight: 88, maxHeight: 160, fontSize: 14, lineHeight: 20, color: '#2C2C2A', textAlignVertical: 'top' },
   stars: { flexDirection: 'row', gap: 10 },
   star: { fontSize: 34, lineHeight: 38, color: '#DED9CF' },
   starActive: { color: '#F5B73C' },

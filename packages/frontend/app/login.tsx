@@ -7,6 +7,7 @@ import { useSyncMeta } from '@/db/sync';
 import { useSync } from '@/hooks/useSync';
 import { BASE_URL } from '@/api-client/config';
 import { setTokens } from '@/api-client/auth-store';
+import { KeyboardScrollView } from '@/components/keyboard-scroll-view';
 
 const IS_DEV = process.env.EXPO_PUBLIC_APP_ENV === 'development';
 
@@ -81,7 +82,9 @@ export default function LoginScreen() {
   }
 
   return (
-    <View style={s.container}>
+    // Scrollable so the card's field and button can rise above the keyboard on
+    // short screens instead of sitting behind it.
+    <KeyboardScrollView style={s.container} contentContainerStyle={s.content}>
       <LinearGradient colors={['#534AB7', '#7F77DD']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.top}>
         <Text style={s.appName}>{t('login.appName')}</Text>
         <Text style={s.tagline}>{t('login.tagline')}</Text>
@@ -131,12 +134,13 @@ export default function LoginScreen() {
           </>
         )}
       </View>
-    </View>
+    </KeyboardScrollView>
   );
 }
 
 const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F4F0' },
+  content: { flexGrow: 1 },
   top: { paddingTop: 80, paddingBottom: 80, paddingHorizontal: 28 },
   appName: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.7)', letterSpacing: 2, textTransform: 'uppercase', marginBottom: 10 },
   tagline: { fontSize: 28, fontWeight: '700', color: '#fff', lineHeight: 36 },

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { apiFetch } from '@/api-client/client';
 import { APP_LANGUAGES, APP_LANGUAGE_LABELS, AppLanguage, setAppLanguage } from '@/utils/locale';
 import { REPORT_LANGUAGES } from '@/utils/reportLanguages';
 import { LanguageSelect } from '@/components/language-select';
+import { KeyboardScrollView } from '@/components/keyboard-scroll-view';
 
 const GENDER_KEYS = ['female', 'male', 'unspecified'] as const;
 const AGE_GROUPS = ['13-17', '18-24', '25-34', '35-44', '45-54', '55+'] as const;
@@ -48,13 +49,13 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <ScrollView
+    <KeyboardScrollView
       style={s.scroll}
       // Edge-to-edge is always on, so the scroll view runs the full height of the
-      // window: without the insets the title sits under the status bar and the
-      // continue button ends up behind the navigation bar.
-      contentContainerStyle={[s.content, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 28 }]}
-      keyboardShouldPersistTaps="handled"
+      // window: without the top inset the title sits under the status bar. The
+      // bottom (navigation bar / keyboard) is handled by KeyboardScrollView.
+      contentContainerStyle={[s.content, { paddingTop: insets.top + 24 }]}
+      bottomPadding={28}
     >
       <Text style={s.title}>{t('onboarding.title')}</Text>
       <Text style={s.sub}>{t('onboarding.sub')}</Text>
@@ -115,7 +116,7 @@ export default function OnboardingScreen() {
       <TouchableOpacity style={s.btn} onPress={handleSave} disabled={loading} activeOpacity={0.8}>
         {loading ? <ActivityIndicator color="#fff" /> : <Text style={s.btnText}>{t('onboarding.continue')}</Text>}
       </TouchableOpacity>
-    </ScrollView>
+    </KeyboardScrollView>
   );
 }
 

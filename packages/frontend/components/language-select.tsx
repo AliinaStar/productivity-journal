@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal, TextInput, FlatList, Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { useKeyboardOverlap } from '@/hooks/useKeyboardOverlap';
 
 interface ModalProps {
   visible: boolean;
@@ -14,6 +16,9 @@ interface ModalProps {
 export function LanguagePickerModal({ visible, value, options, onSelect, onClose }: ModalProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
+  const insets = useSafeAreaInsets();
+  const sheetRef = useRef<View>(null);
+  const keyboard = useKeyboardOverlap(sheetRef, visible);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -34,7 +39,15 @@ export function LanguagePickerModal({ visible, value, options, onSelect, onClose
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={close}>
       <Pressable style={s.backdrop} onPress={close}>
-        <Pressable style={s.sheet} onPress={() => {}}>
+        {/* The sheet keeps its fixed height (so the search field never moves
+            while typing); instead the list gets room to scroll its last rows
+            up above the keyboard, and the sheet clears the navigation bar
+            while the keyboard is closed. */}
+        <Pressable
+          ref={sheetRef}
+          style={[s.sheet, { paddingBottom: SHEET_BOTTOM + (keyboard > 0 ? 0 : insets.bottom) }]}
+          onPress={() => {}}
+        >
           <View style={s.handle} />
           <TextInput
             style={s.search}
@@ -49,6 +62,7 @@ export function LanguagePickerModal({ visible, value, options, onSelect, onClose
             data={filtered}
             keyExtractor={item => item}
             keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ paddingBottom: keyboard }}
             ListEmptyComponent={<Text style={s.empty}>{t('languageSelect.empty')}</Text>}
             renderItem={({ item }) => {
               const selected = item === value;
@@ -95,12 +109,14 @@ export function LanguageSelect({ value, options, onChange }: Props) {
   );
 }
 
+const SHEET_BOTTOM = 20;
+
 const s = StyleSheet.create({
   field: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 14, marginBottom: 24, borderWidth: 1.5, borderColor: '#E5E4DF' },
   fieldText: { fontSize: 15, color: '#2C2C2A', fontWeight: '500' },
   chevron: { fontSize: 14, color: '#888780' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#F5F4F0', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 20, height: '75%' },
+  sheet: { backgroundColor: '#F5F4F0', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 16, paddingTop: 10, height: '75%' },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: '#DEDBD5', marginBottom: 12 },
   search: { backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#2C2C2A', marginBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, paddingHorizontal: 6, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E5E4DF' },

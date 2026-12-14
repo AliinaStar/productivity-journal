@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { useGoals } from '@/db/goals';
 import { useEntries } from '@/db/entries';
 import * as GoalsApi from '@/api-client/goals';
 import { GoalStatus } from '@/db/types';
+import { KeyboardScrollView } from '@/components/keyboard-scroll-view';
 
 const STATUS_OPTIONS: { value: GoalStatus; color: string }[] = [
   { value: 'active',   color: '#7F77DD' },
@@ -111,7 +112,7 @@ export default function GoalEditScreen() {
   }
 
   return (
-    <ScrollView style={s.scroll} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+    <KeyboardScrollView style={s.scroll} contentContainerStyle={s.content} bottomPadding={20}>
       <Text style={s.label}>{t('goal.titleLabel')}</Text>
       <TextInput
         style={s.input}
@@ -177,7 +178,7 @@ export default function GoalEditScreen() {
       <TouchableOpacity style={s.deleteBtn} onPress={handleDelete} disabled={saving || deleting} activeOpacity={0.7}>
         {deleting ? <ActivityIndicator color="#993C1D" /> : <Text style={s.deleteText}>{t('goal.delete')}</Text>}
       </TouchableOpacity>
-    </ScrollView>
+    </KeyboardScrollView>
   );
 }
 

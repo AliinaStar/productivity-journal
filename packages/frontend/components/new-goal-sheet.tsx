@@ -78,7 +78,10 @@ const s = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '800', color: '#26215C' },
   subtitle: { fontSize: 12, fontWeight: '500', color: '#928F87', marginTop: 2 },
   label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, color: '#B4B2A9', marginTop: 16, marginBottom: 8 },
-  input: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#E7E4DD', borderRadius: 14, padding: 12, height: 52, fontSize: 14, fontWeight: '500', color: '#2C2C2A', textAlignVertical: 'top' },
+  // Grows with the title instead of a fixed 52dp box: a fixed height scrolled
+  // the second line up into the top padding while typing. Capped so a very long
+  // title scrolls inside the field rather than pushing the sheet off screen.
+  input: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: '#E7E4DD', borderRadius: 14, padding: 12, minHeight: 52, maxHeight: 132, fontSize: 14, lineHeight: 20, fontWeight: '500', color: '#2C2C2A', textAlignVertical: 'top' },
   error: { fontSize: 12, color: '#993C1D', marginTop: 10 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 22 },
   cancelBtn: { paddingHorizontal: 18, paddingVertical: 14, borderRadius: 14, backgroundColor: '#EEECE6' },
