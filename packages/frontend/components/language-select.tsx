@@ -18,7 +18,7 @@ export function LanguagePickerModal({ visible, value, options, onSelect, onClose
   const [query, setQuery] = useState('');
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<View>(null);
-  const keyboard = useKeyboardOverlap(sheetRef);
+  const keyboard = useKeyboardOverlap(sheetRef, visible);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
