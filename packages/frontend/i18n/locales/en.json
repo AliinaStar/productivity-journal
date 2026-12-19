@@ -108,7 +108,10 @@
     "yearTab": "Year",
     "noReports": "No saved reports",
     "activeDays_one": "{{count}} active day",
-    "activeDays_other": "{{count}} active days"
+    "activeDays_other": "{{count}} active days",
+    "reportNotFound": "Report not found",
+    "reportLoadFailed": "Couldn't load the report. Check your connection and try again.",
+    "retry": "Try again"
   },
   "login": {
     "appName": "Litopys",

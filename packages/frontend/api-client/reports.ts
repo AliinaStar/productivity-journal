@@ -20,8 +20,12 @@ export async function listReports(period: PeriodType, limit = 100, offset = 0): 
 }
 
 // Отримати вже збережений звіт з бекенду
-export async function fetchReport(period: PeriodType, periodStart: string): Promise<RemoteReport | null> {
-  const res = await apiFetch(`/reports?period=${period}&period_start=${periodStart}`);
+export async function fetchReport(
+  period: PeriodType,
+  periodStart: string,
+  signal?: AbortSignal,
+): Promise<RemoteReport | null> {
+  const res = await apiFetch(`/reports?period=${period}&period_start=${periodStart}`, { signal });
   if (!res.ok) throw new Error(`Failed to fetch report: ${res.status}`);
   return res.json();
 }
